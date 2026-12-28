@@ -1,0 +1,24 @@
+---
+- name: Read-only lab health
+  hosts: all
+  gather_facts: false
+  connection: netconf
+
+  tasks:
+    - name: Read version, uptime, interfaces, neighbours and alarms
+      junipernetworks.junos.junos_command:
+        commands:
+          - show version
+          - show system uptime
+          - show interfaces terse
+          - show lldp neighbors
+          - show chassis alarms
+          - show system alarms
+          - show chassis environment
+      register: health
+      # Read-only. junos_command refuses every RPC in check mode, so a Test would fail without this.
+      check_mode: false
+
+    - name: Print the output
+      debug:
+        var: health.stdout_lines
